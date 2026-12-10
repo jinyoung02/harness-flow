@@ -13,4 +13,6 @@
 
 ## 다음 행동
 
-로컬 구성과 성공·실패 사례 검증은 완료됐다. GitHub 연결을 통해 `codex/setup-harness-flow` 브랜치에 반영하고 CI 결과를 확인하는 중이다. 현재 실행 상태와 남은 작업은 work.md에서 확인한다. 기본 브랜치 병합은 별도 단계다.
+초기 구성을 `codex/setup-harness-flow` 브랜치와 [초안 PR #1](https://github.com/jinyoung02/harness-flow/pull/1)에 반영했고 원격 CI도 통과했다. 현재 작업의 완료 근거는 work.md에서 확인한다.
+
+검토 후 기본 브랜치에 병합하거나 실제 프로젝트의 문서·검증 명령에 맞춰 적용할 수 있다. 병합과 대상 프로젝트 적용은 별도 작업이다.
