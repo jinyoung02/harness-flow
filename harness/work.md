@@ -27,6 +27,6 @@
 
 ## 반영 결과와 다음 행동
 
-- [초안 PR #1](https://github.com/jinyoung02/harness-flow/pull/1)에서 전체 구성을 검토할 수 있다.
+- [초안 PR #2](https://github.com/jinyoung02/harness-flow/pull/2)에서 전체 구성을 검토할 수 있다.
 - 초기 구성과 원격 CI 확인을 완료했다. 기본 브랜치 병합은 별도 단계다.
 - 실제 프로젝트에 적용할 때 해당 프로젝트의 환경·구조·검증 명령을 연결한다. 인계 맥락은 [인계 기록](handoff.md)에 있다.

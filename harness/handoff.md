@@ -13,6 +13,6 @@
 
 ## 다음 행동
 
-초기 구성을 `codex/setup-harness-flow` 브랜치와 [초안 PR #1](https://github.com/jinyoung02/harness-flow/pull/1)에 반영했고 원격 CI도 통과했다. 현재 작업의 완료 근거는 work.md에서 확인한다.
+초기 구성을 `codex/setup-harness-flow` 브랜치와 [초안 PR #2](https://github.com/jinyoung02/harness-flow/pull/2)에 반영했고 원격 CI도 통과했다. 현재 작업의 완료 근거는 work.md에서 확인한다.
 
 검토 후 기본 브랜치에 병합하거나 실제 프로젝트의 문서·검증 명령에 맞춰 적용할 수 있다. 병합과 대상 프로젝트 적용은 별도 작업이다.
