@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# harness-flow 자체의 문서·연결·훅 검사. 대상 앱에 적용할 때 기존 검증 명령으로 조정한다.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+fail() {
+  printf 'FAIL: %s\n' "$1" >&2
+  exit 1
+}
+
+for file in AGENTS.md CLAUDE.md README.md docs/development.md docs/architecture.md harness/work.md; do
+  [[ -s "$file" ]] || fail "필수 문서가 없거나 비었습니다: $file"
+done
+
+grep -qx '@AGENTS.md' CLAUDE.md || fail 'CLAUDE.md에서 @AGENTS.md import를 확인하세요.'
+skill=.agents/skills/review-changes/SKILL.md
+[[ -s "$skill" ]] || fail "리뷰 스킬이 없습니다: $skill"
+[[ $(head -n 1 "$skill") == '---' ]] || fail '스킬의 YAML frontmatter 시작을 확인하세요.'
+frontmatter=$(sed -n '2,/^---$/p' "$skill")
+[[ "$frontmatter" == *$'\n---' ]] || fail '스킬의 YAML frontmatter 종료를 확인하세요.'
+printf '%s\n' "$frontmatter" | grep -qx 'name: review-changes' || fail '스킬 이름과 폴더 이름이 일치해야 합니다.'
+printf '%s\n' "$frontmatter" | grep -Eq '^description: .+[^[:space:]]' || fail '스킬 description을 확인하세요.'
+
+shared=.claude/skills/review-changes
+[[ -L "$shared" && -f "$shared/SKILL.md" ]] || fail 'Claude 공용 스킬 연결이 없거나 끊겼습니다.'
+[[ "$shared/SKILL.md" -ef "$skill" ]] || fail 'Claude 스킬이 공용 원본과 다른 파일입니다.'
+
+for hook in .githooks/pre-commit .githooks/commit-msg .githooks/pre-push; do
+  [[ -x "$hook" ]] || fail "훅 실행 권한이 없습니다: $hook"
+  bash -n "$hook" || fail "훅 문법을 확인하세요: $hook"
+done
+
+# Git이 관리할 Markdown의 로컬 링크를 검사한다. 외부 URL과 anchor 의미는 검사하지 않는다.
+while IFS= read -r -d '' file; do
+  while IFS= read -r target; do
+    case "$target" in
+      http://*|https://*|mailto:*|'#'*) continue ;;
+    esac
+    target=${target%%#*}
+    [[ -n "$target" ]] || continue
+    [[ -e "$(dirname "$file")/$target" ]] || fail "$file → 없는 로컬 링크: $target"
+  done < <(grep -oE '\]\([^)]*\)' "$file" | sed 's/^](//; s/)$//' || true)
+done < <(git ls-files --cached --others --exclude-standard -z -- '*.md')
+
+git diff --check
+git diff --cached --check
+git show --format= --check HEAD
+printf 'PASS: harness-flow 문서·스킬 연결·훅·공백 검사\n'
