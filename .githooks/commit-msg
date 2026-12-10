@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ $# -lt 1 || ! -f "$1" ]]; then
+  echo "커밋 메시지 파일이 필요합니다." >&2
+  exit 1
+fi
+
+subject=$(sed -n '1p' "$1" | tr -d '\r')
+case "$subject" in
+  'Merge '*|'Revert '*|'fixup! '*|'squash! '*) exit 0 ;;
+esac
+
+if ! printf '%s\n' "$subject" | grep -Eq '^(feat|fix|docs|style|refactor|test|chore|perf|ci|build|revert)(\([a-z0-9/_-]+\))?!?: [^[:space:]].*$'; then
+  echo "커밋 제목은 type(scope): 설명 또는 type: 설명 형식입니다. scope는 선택입니다." >&2
+  exit 1
+fi
