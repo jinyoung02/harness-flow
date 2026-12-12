@@ -45,7 +45,16 @@
 - 세션을 넘길 때 [기존 작업 기록 위치]에 결정, 남은 검증, 다음 행동과 이유를 남긴다.
 ```
 
-[Codex의 지침 우선순위](https://learn.chatgpt.com/docs/agent-configuration/agents-md)에 따라 같은 디렉터리의 `AGENTS.override.md`가 `AGENTS.md`보다 먼저 선택될 수 있다. [Claude Code의 지침 탐색 방식](https://code.claude.com/docs/en/memory#agentsmd)은 다르다. 기존 `CLAUDE.md`가 있다면 전용 지침을 보존하고 필요할 때 `@AGENTS.md`를 한 번만 연결한다.
+[Codex의 지침 우선순위](https://learn.chatgpt.com/docs/agent-configuration/agents-md)에 따라 같은 디렉터리의 `AGENTS.override.md`가 `AGENTS.md`보다 먼저 선택될 수 있다. [Claude Code의 지침 탐색 방식](https://code.claude.com/docs/en/memory#agentsmd)은 다르다.
+
+## Claude Code에서 공통 지침 연결하기
+
+기존 `CLAUDE.md`의 전용 지침을 보존한다. 공통 지침을 불러와야 한다면 [Claude Code의 상대 경로 규칙](https://code.claude.com/docs/en/memory#import-additional-files)에 따라 `CLAUDE.md`가 있는 폴더를 기준으로 경로를 정한다. 이미 같은 파일을 불러오고 있다면 추가하지 않는다.
+
+| 기존 지침 파일 위치 | 프로젝트 루트의 `AGENTS.md`를 불러오는 구문 |
+| --- | --- |
+| `CLAUDE.md` | `@AGENTS.md` |
+| `.claude/CLAUDE.md` | `@../AGENTS.md` |
 
 ## 첫 작업으로 확인하기
 

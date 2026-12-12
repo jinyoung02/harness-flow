@@ -91,4 +91,14 @@ git clone -q --depth=1 "file://$PWD" "$tmp/shallow"
 (cd "$tmp/shallow" && reject '비교 기준' check)
 git clone -q -c core.autocrlf=true --no-local . "$tmp/crlf"
 (cd "$tmp/crlf" && check)
+
+# 복사본과 하위 참고 자료를 Git에서 다시 꺼낼 때도 원본과 줄바꿈이 같아야 한다.
+for name in review-changes setup-harness; do
+  mv ".claude/skills/$name" "$tmp/$name.saved"
+  cp -R ".agents/skills/$name" .claude/skills/
+done
+git add -- .claude/skills
+git commit -qm 'test: Claude 스킬을 폴더 복사본으로 구성' --allow-empty
+git clone -q -c core.autocrlf=true --no-local . "$tmp/crlf-copies"
+(cd "$tmp/crlf-copies" && check)
 printf 'PASS: 하네스 회귀 검사\n'
