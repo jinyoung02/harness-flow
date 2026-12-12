@@ -1,69 +1,58 @@
 # harness-flow
 
-AI 개발 지침, 스킬, 작업 흐름과 검증 기준을 관리하는 공통 구성.
+harness-flow는 Codex와 Claude Code로 개발할 때 여러 프로젝트에서 재사용할 수 있는 기본 하네스 템플릿이다.
 
-짧은 지침으로 작업을 시작하고, 필요한 문서만 읽고, 기존 개발 도구로 검증한 결과를 다음 작업에 남긴다. 별도의 Python 실행기나 하네스용 JSON 설정 없이 MD 문서와 기존 Git·CI를 연결한다.
+작업 범위를 정하고, 필요한 문서를 찾고, 검증 결과를 남기는 방법을 공유한다. 실행 명령과 완료 기준은 각 프로젝트의 빌드 설정과 테스트에 맞춘다.
 
-## 구조
+- 새 프로젝트나 기존 저장소에 도입하려면 [다른 프로젝트에 적용하기](#다른-프로젝트에-적용하기)부터 읽는다.
+- 이 템플릿 자체를 수정하려면 [이 저장소에서 작업하기](#이-저장소에서-작업하기)를 따른다.
 
-```text
-AGENTS.md                         핵심 규칙·검증 명령·조건별 문서 안내
-CLAUDE.md                         @AGENTS.md로 공통 지침 가져오기
-docs/
-  development.md                  실행 환경·검증·프로젝트 적용 방법
-  architecture.md                 책임 경계·중요한 결정·계약
-  decisions/0001-md-first.md       MD 중심 구성을 선택한 이유
-  plans/initial-setup.md           초기 구성의 범위와 완료 기준
-harness/
-  work.md                         현재 작업·완료 기준·상태·검증 결과
-  handoff.md                      다음 세션에 필요한 결정·제한·다음 행동
-.agents/skills/review-changes/
-  SKILL.md                        요청받은 변경 리뷰 절차
-  references/review-policy.md      결함을 선별하는 기준
-.claude/skills/review-changes      공용 스킬 원본을 가리키는 심볼릭 링크
-.githooks/
-  pre-commit                      변경된 텍스트의 공백 오류 검사
-  commit-msg                      커밋 메시지 형식 검사
-  pre-push                        이 저장소의 문서·스킬·훅 구조 검사
-.github/
-  pull_request_template.md         변경 목적·실제 검증·남은 제한
-  workflows/check.yml             로컬과 같은 하네스 검사 실행
-```
+## 다른 프로젝트에 적용하기
+
+먼저 대상 프로젝트의 지침, 개발 문서, 빌드 설정, 테스트와 CI를 확인한다. 같은 역할을 하는 문서가 있으면 그 위치에 필요한 부분만 병합한다.
+
+| 구분 | 적용 방법 |
+| --- | --- |
+| 공통 원칙 | [AGENTS.md](AGENTS.md)의 작업 범위, 검증 결과 보고, 인계 원칙을 가져온다. |
+| 프로젝트별로 작성 | 목적과 제약, 실행·검증 명령, 실제 문서 경로를 적는다. 명령을 찾지 못했다면 확인한 설정과 남은 질문을 기록한다. |
+| 필요할 때 선택 | Claude Code 연결, 리뷰 스킬, 작업·인계 기록, Git 훅과 CI는 기존 환경에 맞춰 선택한다. |
+| 이 저장소에만 유지 | 초기 구축 이력과 PR 번호, 하네스 자체의 검사 명령과 워크플로는 대상 프로젝트에 복사하지 않는다. |
+
+[도입 안내](docs/adoption.md)에서 프로젝트용 `AGENTS.md` 예시와 스킬 배치 방법을 확인할 수 있다. [setup-harness](.agents/skills/setup-harness/SKILL.md)를 대상 프로젝트에서 사용할 수 있으면 아래와 같이 요청한다.
+
+> 이 프로젝트에 기본 하네스를 적용해 줘. 기존 지침과 검사 경로를 유지하고 실제로 확인한 빌드·테스트 명령만 기록해 줘.
+
+## 구성
+
+| 위치 | 역할 |
+| --- | --- |
+| [AGENTS.md](AGENTS.md) · [CLAUDE.md](CLAUDE.md) | 공통 지침과 Claude Code 연결 |
+| [개발 안내](docs/development.md) · [아키텍처](docs/architecture.md) | 검사 범위, 파일별 책임과 설계 근거 |
+| [작업 기록](harness/work.md) · [세션 인계](harness/handoff.md) | 작업 목표, 검증 근거와 재개에 필요한 정보 |
+| [setup-harness](.agents/skills/setup-harness/SKILL.md) · [review-changes](.agents/skills/review-changes/SKILL.md) | 하네스 도입과 읽기 전용 변경 리뷰 |
+| [Git 훅](.githooks/) · [공통 검사](scripts/check-harness.sh) · [CI](.github/workflows/check.yml) | 커밋·푸시 및 CI에서 검사할 내용 |
+| [회귀 검사](tests/check-harness.sh) · [동작 평가](evals/scenarios.md) | Git 검사 재현과 에이전트 행동 평가 |
 
 ## 이 저장소에서 작업하기
 
-필요한 도구는 Git과 Bash다. 애플리케이션 실행 환경이나 DB는 없다.
+Git, Bash와 일반 셸 도구를 사용한다. 애플리케이션 서버나 DB는 필요 없다.
 
 ```bash
 git clone https://github.com/jinyoung02/harness-flow.git
 cd harness-flow
 bash .githooks/pre-push
+bash tests/check-harness.sh
 ```
 
-로컬 훅은 선택 사항이다. `git config --get core.hooksPath`로 기존 설정을 확인하고 다른 훅과 충돌하지 않을 때 활성화한다.
+로컬 훅은 선택 사항이다. 활성화하기 전에 [기존 훅과 설정 확인](docs/development.md#git-훅) 절차를 따른다. 설정값이 비어 있어도 기본 경로에 실행 중인 훅이 있을 수 있다.
 
-```bash
-git config core.hooksPath .githooks
-```
-
-이 저장소의 검사는 문서 링크, 공용 스킬 연결, 메타데이터와 훅 문법 등을 확인한다. 대상 애플리케이션의 기능이 동작함을 검증하는 테스트는 아니다. 검사 범위와 실패 확인 방법은 [개발 안내](docs/development.md#검증)에 있다.
-
-## 다른 프로젝트에 적용하기
-
-1. 기존 지침·개발 문서·빌드·테스트·CI부터 확인한다.
-2. `AGENTS.md`에는 대상 프로젝트의 목적, 중요한 제약, 실제 검증 명령과 문서 경로를 넣는다. 이 레포의 자체 검사 명령을 애플리케이션 완료 명령으로 그대로 사용하지 않는다.
-3. [개발 안내](docs/development.md)와 [아키텍처](docs/architecture.md)의 역할을 기존 문서와 병합한다. 같은 사실을 두 문서에 복사하지 않는다.
-4. [작업 기록](harness/work.md)은 실제 대상 작업으로 초기화한다. 이 레포의 초기 구성 완료 기록을 복사해 대상 프로젝트의 완료 증거로 쓰지 않는다.
-5. 여러 세션에 걸치는 작업에서 [인계 문서](harness/handoff.md)를 사용한다. 복잡한 변경에만 계획을 만들고 오래 유지할 결정만 기록한다.
-6. 스킬·Git 훅·CI는 필요한 부분을 선택해 기존 구성과 병합한다. 이 레포의 `pre-push`와 CI는 하네스 자체 검사이므로, 대상 프로젝트에서는 기존 빌드·테스트 명령으로 교체하거나 연결한다.
-
-새 저장소에 공통 구성을 복사해 시작하거나, 기존 저장소의 필요한 파일만 병합할 수 있다. 자동 설치·자동 동기화·자동 커밋 기능은 없다. 빈 폴더를 채우기 위한 문서와 스킬은 추가하지 않는다.
+첫 번째 검사는 작업 폴더를 확인한다. Git에서 푸시할 때는 대상 커밋별로 검사한다. 두 번째 명령은 임시 저장소에서 검사기의 정상·실패 사례를 재현한다. 자세한 [검사 범위](docs/development.md#검증)를 참고한다.
 
 ## 무엇이 자동으로 읽히는가
 
 - Codex의 프로젝트 진입점은 `AGENTS.md`다. `harness/`와 `docs/`는 특별한 자동 실행 디렉터리가 아니며 진입점에 적힌 조건에 따라 읽는다.
 - 스킬은 사용 조건을 담은 메타데이터로 선택하고 본문과 참고자료는 필요할 때 읽는다.
-- Claude용 `CLAUDE.md`는 공통 지침을 import한다. 스킬 원본은 `.agents/skills/` 한 곳에서 관리한다. Windows 등에서 심볼릭 링크를 사용할 수 없다면 같은 스킬을 Claude의 공식 경로로 별도 배치하고 원본과 동기화한다.
+- 이 저장소의 `CLAUDE.md`는 `@AGENTS.md`로 공통 지침을 불러온다. `.claude/skills/`의 링크는 `.agents/skills/`의 원본을 가리킨다. 링크 대신 폴더를 복사하면 검사가 원본과 전체 내용을 비교한다.
 - 문서는 모델에 전달되는 지침이다. 명령 실행과 차단은 실제 도구·Git 훅·CI 설정이 담당한다. CI를 병합 필수 조건으로 삼는 저장소 보호 규칙은 별도 설정이다.
 
 ## 유지 기준
@@ -73,6 +62,8 @@ git config core.hooksPath .githooks
 ## 참고
 
 - [Codex의 AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md)
+- [Codex 스킬 작성과 탐색 경로](https://learn.chatgpt.com/docs/build-skills)
+- [Agent Skills 형식 명세](https://agentskills.io/specification)
 - [Codex 커스터마이징](https://learn.chatgpt.com/docs/customization/overview)
 - [OpenAI 하네스 엔지니어링 사례](https://openai.com/index/harness-engineering/)
 - [Anthropic 장기 작업 하네스 사례](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents)
